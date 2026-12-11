@@ -163,7 +163,6 @@ function carousel() {
     <div class="home-logo-viewport" role="region" aria-label="Client logos" tabindex="0">
       <div class="home-logo-track"><ul>${items}</ul><ul aria-hidden="true" hidden>${items}</ul></div>
     </div>
-    <button class="home-logo-toggle" type="button" hidden>Pause logos</button>
   </div>`;
 }
 

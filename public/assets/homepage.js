@@ -74,7 +74,6 @@ if (circles) {
 const carousel = document.querySelector(".home-logo-carousel");
 if (carousel) {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const toggle = carousel.querySelector(".home-logo-toggle");
   const viewport = carousel.querySelector(".home-logo-viewport");
   const track = carousel.querySelector(".home-logo-track");
   const strip = track.firstElementChild;
@@ -91,11 +90,8 @@ if (carousel) {
     carousel.classList.toggle("is-playing", playing);
     loop.hidden = !playing;
     if (!playing) viewport.scrollLeft = offset;
-    toggle.textContent = playing ? "Pause logos" : "Play logos";
   }
   setPlaying(!motion.matches);
-  toggle.hidden = false;
-  toggle.addEventListener("click", () => setPlaying(!carousel.classList.contains("is-playing")));
   motion.addEventListener("change", event => setPlaying(!event.matches));
   viewport.addEventListener("keydown", event => {
     if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) setPlaying(false);

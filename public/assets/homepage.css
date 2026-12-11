@@ -94,7 +94,6 @@
 .home-logo-carousel.is-playing .home-logo-track { animation: home-scroll-logos var(--logo-duration) linear infinite; }
 .home-logo-viewport:is(:hover, :focus-visible) .home-logo-track { animation-play-state: paused; }
 @keyframes home-scroll-logos { to { transform: translateX(-50%); } }
-.home-logo-toggle { display: block; margin-left: auto; padding: .25rem .55rem; min-height: 44px; border: 0; background: transparent; color: var(--home-blue); font-size: .74rem; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 
 .home-services, .home-work { background: var(--home-surface); }
 .home-services { padding-block: clamp(3.5rem, 6.75vw, 6rem) clamp(2.75rem, 5.5vw, 5rem); }
