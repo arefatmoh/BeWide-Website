@@ -32,7 +32,7 @@ ${index ? `<link rel="canonical" href="${canonical}">` : '<meta name="robots" co
 <meta name="theme-color" content="#00377e"><meta property="og:type" content="website">
 <meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${canonical}">
-<link rel="icon" href="/assets/bewide-mark.png" type="image/png"><link rel="preload" href="/assets/alata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/assets/favicon.png"><link rel="preload" href="/assets/alata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/homepage.css">
 <script src="/assets/site.js" defer></script><script src="/assets/homepage.js" defer></script></head>
 <body class="figma-home${home ? "" : " inner-page"}">${siteHeader(path)}<main id="main" tabindex="-1">${body}</main>${siteFooter(path)}</body></html>` });
