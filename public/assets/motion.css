@@ -1,0 +1,109 @@
+/* Hover, scroll and background motion. Everything that moves by itself respects "reduce motion". */
+.reveal-pending { opacity: 0; }
+@media print { .reveal-pending { opacity: 1; } }
+
+/* Hover states */
+.home-pill { transition: background-color 170ms ease, color 170ms ease, border-color 170ms ease, scale 170ms ease; }
+.home-pill:active { scale: .97; }
+.home-pill > span, .home-service-card a > span { transition: translate 200ms ease; }
+.home-pill:hover > span:not(.arrow), .home-service-card a:hover > span { translate: 4px 0; }
+.home-panel li a, .home-panel-card { transition: background-color 150ms ease; }
+.home-panel-card i { transition: translate 200ms ease; }
+.home-panel-card:hover i { translate: 5px 0; }
+.home-chevron { transition: rotate 200ms ease; }
+.home-desktop-nav details[open] .home-chevron { rotate: 180deg; }
+.home-form-panel .inquiry :is(input, select, textarea) { transition: border-color 170ms ease, box-shadow 170ms ease, background-color 170ms ease; }
+.home-form-panel .inquiry :is(input, select, textarea):focus { background: #fff; border-color: var(--home-accent); box-shadow: 0 0 0 4px rgb(47 111 214 / 16%); }
+
+.home-service-card { position: relative; overflow: hidden; }
+.home-service-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#00377e, #00132d); opacity: 0; }
+.home-service-card > * { position: relative; }
+@media (hover: hover) {
+  .home-hero-card, .home-service-card, .home-process li, .home-project, .project-card { transition: transform 350ms cubic-bezier(.22, .8, .3, 1), box-shadow 350ms ease, background-color 350ms ease, border-color 350ms ease; }
+  .home-hero-card:hover { transform: translateY(-6px); box-shadow: 0 22px 34px #0007; }
+  .home-service-card::before, .home-service-card :is(h3, p, li, a, .home-service-icon) { transition: opacity 350ms ease, color 300ms ease, background-color 300ms ease, rotate 350ms ease; }
+  .home-service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgb(0 35 78 / 42%); }
+  .home-service-card:hover::before { opacity: 1; }
+  .home-service-card:hover :is(h3, li, a) { color: #fff; }
+  .home-service-card:hover p { color: #d9e5f5; }
+  .home-service-card:hover .home-service-icon { background: #ffffff24; rotate: -6deg; }
+  .home-process li:hover { transform: translateY(-6px); background: #ffffff1a; border-color: #ffffff59; }
+  .home-project:hover, .project-card:hover { transform: translateY(-6px); box-shadow: 0 20px 38px rgb(0 35 78 / 20%); }
+  .home-project-art img, .home-logo-crop { transition: scale 450ms cubic-bezier(.22, .8, .3, 1); }
+  .home-project:hover .home-project-art img, .home-logo-crop:hover { scale: 1.08; }
+  .home-project-caption > span { transition: background-color 170ms ease, color 170ms ease, rotate 300ms ease; }
+  .home-project:hover .home-project-caption > span { rotate: 45deg; }
+  .home-social a { transition: translate 200ms ease; }
+  .home-social a:hover { translate: 0 -3px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+
+  @keyframes motion-rise { from { opacity: 0; translate: 0 24px; } }
+  @keyframes motion-drop { from { opacity: 0; translate: 0 -8px; } }
+
+  /* First screen */
+  .home-hero-copy > p { animation: motion-rise .8s .7s cubic-bezier(.22, .8, .3, 1) both; }
+  .home-hero-copy > .home-actions { animation: motion-rise .8s .85s cubic-bezier(.22, .8, .3, 1) both; }
+  .home-hero-card { animation: motion-rise .8s cubic-bezier(.22, .8, .3, 1) both; animation-delay: .35s; }
+  .home-hero-card:nth-child(2) { animation-delay: .47s; }
+  .home-hero-card:nth-child(3) { animation-delay: .59s; }
+  .home-hero-card:nth-child(4) { animation-delay: .71s; }
+  .inner-hero .shell > * { animation: motion-rise .7s cubic-bezier(.22, .8, .3, 1) both; }
+  .inner-hero .shell > :nth-child(2) { animation-delay: .08s; }
+  .inner-hero .shell > :nth-child(3) { animation-delay: .16s; }
+  .inner-hero .shell > :nth-child(4) { animation-delay: .24s; }
+
+  /* A light travels through the "BeWide BeWise" letters */
+  .home-tagline i { animation: motion-light 3s ease-in-out infinite; animation-delay: calc(var(--letter) * .15s); }
+  @keyframes motion-light {
+    0%, 45%, 100% { opacity: 1; text-shadow: 0 0 3px #ffffff2e; }
+    15% { opacity: .35; text-shadow: none; }
+    28% { opacity: 1; text-shadow: 0 0 4px #fff, 0 0 12px #ffffffb3; }
+  }
+
+  /* Waves */
+  .home-waves img { animation: motion-wave-front 14s ease-in-out infinite; }
+  .home-waves img + img { animation: motion-wave-back 18s ease-in-out infinite; }
+  @keyframes motion-wave-front { 25% { translate: 36px -7px; } 50% { translate: 0 -14px; } 75% { translate: -36px -7px; } }
+  @keyframes motion-wave-back { 25% { translate: -60px 4px; } 50% { translate: -30px 10px; } 75% { translate: 30px 4px; } }
+
+  /* Figma: overlapping circles ripple in a 2s wave, .16s apart */
+  .home-circles.motion-on img { animation: motion-ripple 2s infinite both; }
+  .home-circles img:nth-child(2) { animation-delay: .16s !important; }
+  .home-circles img:nth-child(3) { animation-delay: .32s !important; }
+  .home-circles img:nth-child(4) { animation-delay: .48s !important; }
+  .home-circles img:nth-child(5) { animation-delay: .64s !important; }
+  @keyframes motion-ripple {
+    0%, 34% { translate: 0 0; animation-timing-function: ease-in-out; }
+    17% { translate: 0 -14px; animation-timing-function: ease-in-out; }
+    51% { translate: 0 14px; animation-timing-function: ease-in-out; }
+    68%, 100% { translate: 0 0; }
+  }
+
+  /* Figma: rings grow from the center, innermost first, then breathe */
+  .home-orbit.motion-on i { animation: motion-ring-in .84s var(--ring-delay) cubic-bezier(.22, 1, .36, 1) backwards, motion-breathe 2s calc(var(--ring-delay) + 1.3s) infinite; }
+  .home-orbit i:nth-child(1) { --ring-delay: .54s; }
+  .home-orbit i:nth-child(2) { --ring-delay: .36s; }
+  .home-orbit i:nth-child(3) { --ring-delay: .18s; }
+  @keyframes motion-ring-in { from { opacity: 0; scale: .05; } 19% { opacity: 1; } }
+  @keyframes motion-breathe {
+    0%, 50%, 100% { scale: 1; animation-timing-function: ease-in-out; }
+    25% { scale: 1.035; animation-timing-function: ease-in-out; }
+    75% { scale: .965; animation-timing-function: ease-in-out; }
+  }
+  /* Figma: the dots pop in, then travel around small loops in opposite directions */
+  .home-orbit.motion-on b { animation: motion-orbit 4s 1.4s linear infinite; }
+  .home-orbit.motion-on b::before { animation: motion-pop .24s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .home-orbit b { transform-origin: calc(50% + 7.53cqw) calc(50% - 8.58cqw); }
+  .home-orbit b:last-child { transform-origin: calc(50% - 6.7cqw) calc(50% + 9.4cqw); animation-direction: reverse !important; }
+  @keyframes motion-orbit { to { rotate: 360deg; } }
+  @keyframes motion-pop { from { opacity: 0; scale: .01; } }
+
+  .motion-paused, .motion-paused * { animation-play-state: paused !important; }
+
+  /* Menus */
+  .home-desktop-nav details[open] .home-panel, .home-mobile-nav[open] nav, .home-help[open] > div { animation: motion-drop .22s ease-out; }
+}

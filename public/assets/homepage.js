@@ -1,36 +1,26 @@
 const filters = document.querySelector(".home-filters");
-const dialog = document.querySelector(".home-project-dialog");
-if (filters && dialog) {
+if (filters) {
   const cards = [...document.querySelectorAll(".home-project")];
   const filterStatus = document.querySelector(".home-filter-status");
   filters.hidden = false;
-  filters.addEventListener("click", event => {
-    const active = event.target.closest("[data-filter]");
-    if (!active) return;
+  const buttons = [...filters.querySelectorAll("[data-filter]")];
+  function applyFilter(active) {
     const category = active.dataset.filter;
-    for (const button of filters.querySelectorAll("[data-filter]")) {
+    for (const button of buttons) {
       button.setAttribute("aria-pressed", String(button === active));
     }
     for (const card of cards) {
       card.hidden = category !== "All" && card.dataset.category !== category;
     }
     filterStatus.textContent = `${cards.filter(card => !card.hidden).length} projects shown.`;
+  }
+  filters.addEventListener("click", event => {
+    const active = event.target.closest("[data-filter]");
+    if (active) applyFilter(active);
   });
-
-  const projectList = document.querySelector(".home-work-grid");
-  const dialogArt = dialog.querySelector(".home-dialog-art");
-  const dialogCategory = dialog.querySelector(".home-dialog-category");
-  const dialogTitle = dialog.querySelector("h2");
-  projectList.addEventListener("click", event => {
-    const link = event.target.closest("[data-project]");
-    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    dialogArt.replaceChildren(link.querySelector(".home-project-art").cloneNode(true));
-    dialogCategory.textContent = link.closest(".home-project").dataset.category;
-    dialogTitle.textContent = link.querySelector("h3").textContent;
-    dialog.showModal();
-  });
-  dialog.querySelector("a").addEventListener("click", () => dialog.close());
+  const requestedCategory = new URLSearchParams(window.location.search).get("category");
+  const requestedButton = buttons.find(button => button.dataset.slug === requestedCategory);
+  if (requestedButton) applyFilter(requestedButton);
 }
 
 const menus = [...document.querySelectorAll(".home-desktop-nav details, .home-mobile-nav, .home-help")];
@@ -47,7 +37,7 @@ for (const menu of menus) {
   });
 }
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || dialog?.open) return;
+  if (event.key !== "Escape") return;
   const menu = menus.find(item => item.open);
   if (menu) {
     menu.open = false;
@@ -60,15 +50,24 @@ document.addEventListener("click", event => {
   }
 });
 
-const circles = document.querySelector(".home-circles");
-if (circles) {
-  const motionObserver = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      circles.classList.add("play-motion");
-      motionObserver.disconnect();
+const metrics = document.querySelector(".home-metrics");
+if (metrics && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const figures = [...metrics.querySelectorAll("dd")].map(element => ({ element, text: element.textContent }));
+  const metricsObserver = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    metricsObserver.disconnect();
+    const start = performance.now();
+    function count(now) {
+      const progress = Math.min(Math.max((now - start) / 1800, 0), 1);
+      const eased = 1 - (1 - progress) ** 3;
+      for (const { element, text } of figures) {
+        element.textContent = progress < 1 ? text.replace(/\d+/, value => Math.round(value * eased)) : text;
+      }
+      if (progress < 1) requestAnimationFrame(count);
     }
+    requestAnimationFrame(count);
   });
-  motionObserver.observe(circles);
+  metricsObserver.observe(metrics);
 }
 
 const carousel = document.querySelector(".home-logo-carousel");
