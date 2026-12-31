@@ -1,10 +1,10 @@
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { projects, services } from "./content.mjs";
+import { formKey, projects, services, work } from "./content.mjs";
 import {
   aboutSection, contactBanner, contactSection, processSection, renderHomepage,
-  servicesSection, siteFooter, siteHeader, testimonialSection, workSection,
+  servicesSection, siteFooter, siteHeader, testimonialSection, workCard, workSection,
 } from "./homepage.mjs";
 
 const root = fileURLToPath(new URL("./", import.meta.url));
@@ -31,11 +31,13 @@ function page(path, title, description, body, { index = true } = {}) {
 ${index ? `<link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}
 <meta name="theme-color" content="#00377e"><meta property="og:type" content="website">
 <meta property="og:title" content="${escape(fullTitle)}"><meta property="og:description" content="${escape(description)}">
-<meta property="og:url" content="${canonical}">
+<meta property="og:url" content="${canonical}"><meta property="og:site_name" content="BeWide Technologies">
+<meta property="og:image" content="${domain}/assets/social-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BeWide Technologies: We build technology for real work."><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/assets/favicon.png"><link rel="preload" href="/assets/alata.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/homepage.css">
-<script src="/assets/site.js" defer></script><script src="/assets/homepage.js" defer></script></head>
-<body class="figma-home${home ? "" : " inner-page"}">${siteHeader(path)}<main id="main" tabindex="-1">${body}</main>${siteFooter(path)}</body></html>` });
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/homepage.css"><link rel="stylesheet" href="/assets/motion.css">
+<script src="/assets/site.js" defer></script><script src="/assets/homepage.js" defer></script><script src="/assets/motion.js" defer></script></head>
+<body id="top" class="figma-home${home ? "" : " inner-page"}">${siteHeader(path)}<main id="main" tabindex="-1">${body}</main>${siteFooter(path)}</body></html>` });
 }
 
 function projectCard(project) {
@@ -70,7 +72,7 @@ page("/", "Home", "BeWide Technologies is an Addis Ababa technology partner for 
 
 page("/work/", "Projects", "Explore BeWide’s work across software development, branding, and IT infrastructure.", `
   ${pageIntro("Projects", "Work across disciplines.", "Explore BeWide’s software, branding, and infrastructure projects.", link("Browse projects", "#work", onBlue))}
-  ${workSection("/contact/")}
+  ${workSection()}
   <section class="section listing"><div class="shell"><div class="section-head"><h2>Products and supported apps</h2></div>
     <div class="project-grid">${projects.map(projectCard).join("")}</div></div></section>
   ${projectCTA()}
@@ -99,6 +101,38 @@ for (const project of projects) {
   `);
 }
 
+for (const [index, project] of work.entries()) {
+  const service = services.find(value => value.id === project.service);
+  const others = [1, 2, 3].map(step => work[(index + step) % work.length]);
+  const facts = [
+    ...(project.client ? [["Client", escape(project.client)]] : []),
+    ["Type of work", escape(project.category)],
+    ["Service", `<a href="/services/${service.id}/">${escape(service.title)}</a>`],
+  ];
+  page(`/work/${project.id}/`, project.name, project.summary, `
+    ${pageIntro(project.category, project.name, project.summary)}
+    <section class="section listing"><div class="shell">
+      <a class="text-link" href="/work/">← All projects</a>
+      <div class="case-top">
+        <div class="case-art home-project-${project.style}" style="view-transition-name:project-${project.id}"><img src="${project.logo}" alt="${escape(project.client ? project.client + " logo" : "Client logo")}" width="${project.logoWidth}"></div>
+        <div class="case-facts"><h2>Project details</h2>
+          <dl>${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+          ${project.url ? link("Visit the project", project.url, primary) : link("Discuss a similar project", "/contact/?service=" + service.id, primary)}
+        </div>
+      </div>
+      ${project.overview || project.delivered.length || project.result ? `<div class="case-story">
+        ${project.overview ? `<div><h2>About the project</h2><p class="lead">${escape(project.overview)}</p></div>` : ""}
+        ${project.delivered.length ? `<div><h2>What we delivered</h2><ul class="feature-list">${project.delivered.map(value => `<li>${escape(value)}</li>`).join("")}</ul></div>` : ""}
+        ${project.result ? `<div><h2>The result</h2><p class="lead">${escape(project.result)}</p></div>` : ""}
+      </div>` : ""}
+      ${project.images.length ? `<div class="case-images">${project.images.map(image => `<img src="${escape(image.src)}" alt="${escape(image.alt)}" loading="lazy" decoding="async">`).join("")}</div>` : ""}
+    </div></section>
+    <section class="section listing inner-tinted"><div class="shell"><div class="section-head"><h2>More projects</h2>${link("See all projects", "/work/")}</div>
+      <div class="home-work-grid">${others.map(workCard).join("")}</div></div></section>
+    ${projectCTA()}
+  `, { index: Boolean(project.overview) });
+}
+
 page("/services/", "Services", "Explore software development, IT solutions, creative branding, and professional training from BeWide Technologies.", `
   ${pageIntro("Services", "Technology for the work ahead.", "Find the expertise you need to build a product, improve your operations, shape your brand, or develop your team.", link("Explore services", "#services", onBlue))}
   ${servicesSection()}${processSection()}${projectCTA()}
@@ -122,16 +156,17 @@ page("/about/", "About Us", "BeWide Technologies is a technology and creative pa
 `);
 
 function inquiryForm() {
-  return `<form class="inquiry" hidden>
+  return `<form class="inquiry" data-form-key="${escape(formKey)}" hidden>
       <label>Full name<input name="name" autocomplete="name" maxlength="100" required placeholder="Your name"></label>
       <label>Email<input name="email" type="email" autocomplete="email" maxlength="200" required placeholder="you@company.com"></label>
       <label>Service<select name="service"><option value="">Select a service</option>
         ${services.map(service => `<option value="${service.id}">${escape(service.title)}</option>`).join("")}
         <option value="other">Other or still deciding</option></select></label>
       <label>Message<textarea name="message" rows="5" maxlength="1500" required placeholder="Tell us about your project"></textarea></label>
-      <button class="${primary}" type="submit" aria-describedby="email-note">Open email draft</button>
-      <p class="form-note" id="email-note">This opens a draft in your email app for you to send.</p>
+      <button class="${primary}" type="submit" aria-describedby="email-note">${formKey ? "Send Message" : "Open email draft"}</button>
+      <p class="form-note" id="email-note">${formKey ? "We’ll reply to the email address you enter." : "This opens a draft in your email app for you to send."}</p>
       <p role="status" class="form-note"></p>
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
     </form>`;
 }
 
